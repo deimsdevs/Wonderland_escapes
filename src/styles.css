@@ -31,3 +31,12 @@ input,select{font:inherit;padding:.7rem;border-radius:.6rem;border:0;background:
 footer{display:flex;flex-wrap:wrap;gap:1rem;padding:2rem 6vw 6rem;font-size:.85rem}
 footer a{color:var(--sun)}
 .float{position:fixed;right:1rem;bottom:1rem;z-index:8;box-shadow:0 8px 30px #0007}
+.lead{max-width:36rem;margin-top:1rem}
+.card small{color:var(--sun);font-weight:600}
+.card h3{font-size:1.7rem;margin-top:.3rem}
+.price b{display:block;font:800 2.4rem "Bricolage Grotesque",sans-serif;color:var(--sun)}
+dl{display:grid;grid-template-columns:1fr auto;gap:.3rem;border-block:1px solid #ffffff2e;padding:.8rem 0}
+dd{font-weight:600}
+.card ul{margin:1rem 0;padding-left:1.1rem}
+.card .fine{font-size:.85rem;opacity:.8}
+footer{flex-direction:column;gap:.4rem}

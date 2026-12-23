@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { motion, MotionConfig, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
-import { WHATSAPP, PHOTOS, WILD, PACKAGES } from "./data";
+import { WHATSAPP, PHOTOS, WILD, PACKAGES, SAMPLE_PRICES } from "./data";
 
 const wa = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
 
@@ -18,8 +18,8 @@ function Hero() {
         <motion.h1 initial={{ opacity: 0, y: 80 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}>
           Wonderland<br />Escapes Africa
         </motion.h1>
-        <p>Journey, experience and connect. Discover Kenya through safaris, Maasai Mara adventures, stays and tour arrangements.</p>
-        <a className="btn" href="#plan">Plan my safari</a>
+        <p><strong>Journey. Experience. Connect.</strong><br />Lions at sunrise, elephants beneath Kilimanjaro, nights under canvas. Come and feel Kenya with people who call it home.</p>
+        <a className="btn" href="#plan">See safaris and prices</a>
       </motion.div>
     </header>
   );
@@ -50,17 +50,25 @@ function Card({ p, onPick }) {
   const move = (e) => {
     if (e.pointerType !== "mouse") return;
     const r = e.currentTarget.getBoundingClientRect();
-    ry.set(((e.clientX - r.left) / r.width - 0.5) * 14);
-    rx.set(-((e.clientY - r.top) / r.height - 0.5) * 14);
+    ry.set(((e.clientX - r.left) / r.width - 0.5) * 8);
+    rx.set(-((e.clientY - r.top) / r.height - 0.5) * 8);
   };
   return (
     <motion.article className="card" style={{ rotateX: rx, rotateY: ry, transformPerspective: 900 }}
       onPointerMove={move} onPointerLeave={() => { rx.set(0); ry.set(0); }}>
       <img src={p.img.src} alt="" loading="lazy" />
       <div>
+        <small>{p.days}</small>
         <h3>{p.title}</h3>
-        <p>{p.days}. {p.text}</p>
-        <button className="btn" onClick={() => onPick(p.title)}>Ask for a quote</button>
+        <p>{p.text}</p>
+        <p className="price">From <b>US${p.pps}</b> per person sharing</p>
+        <dl>
+          <dt>Two sharing</dt><dd>US${(p.pps * 2).toLocaleString()}</dd>
+          <dt>Solo traveller</dt><dd>US${(p.pps + p.single).toLocaleString()}</dd>
+        </dl>
+        <ul>{p.includes.map((i) => <li key={i}>{i}</li>)}</ul>
+        <p className="fine">Not included: park fees, drinks, tips, flights and insurance.</p>
+        <button className="btn" onClick={() => onPick(p.title)}>Reserve my spot</button>
       </div>
     </motion.article>
   );
@@ -71,7 +79,7 @@ function Planner({ trip, setTrip }) {
   const field = (key, label, props) => (
     <label>{label}<input value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })} {...props} /></label>
   );
-  const message = `Hello Wonderland Escapes Africa. I would like a quote.
+  const message = `Hello Wonderland Escapes Africa. I would love to plan this safari.
 Trip: ${trip}
 Name: ${f.name}
 Travel date: ${f.date || "flexible"}
@@ -80,7 +88,8 @@ Travelling from: ${f.from}
 Notes: ${f.notes || "none"}`;
   return (
     <section id="plan" className="plan">
-      <h2>Tell us your trip. We reply on WhatsApp.</h2>
+      <h2>Let’s plan it together</h2>
+      <p className="lead">Tell us who’s coming and when. We’ll chat on WhatsApp and shape the days around you.</p>
       <div className="form">
         <label>Trip
           <select value={trip} onChange={(e) => setTrip(e.target.value)}>
@@ -92,7 +101,7 @@ Notes: ${f.notes || "none"}`;
         {field("people", "Travellers", { type: "number", min: 1 })}
         {field("from", "Travelling from")}
         {field("notes", "Anything else?")}
-        <a className="btn" href={wa(message)} target="_blank" rel="noreferrer">Send on WhatsApp</a>
+        <a className="btn" href={wa(message)} target="_blank" rel="noreferrer">Start the conversation</a>
       </div>
     </section>
   );
@@ -109,16 +118,18 @@ export default function App() {
       <main>
         <WildStrip />
         <section className="packs">
-          <h2>Choose your escape</h2>
+          <h2>Choose your wild</h2>
+          <p className="lead">Kenyan residents, ask us for shilling rates.{SAMPLE_PRICES && " Prices shown are samples, to be confirmed."}</p>
           <div className="grid">{PACKAGES.map((p) => <Card key={p.title} p={p} onPick={pick} />)}</div>
         </section>
         <Planner trip={trip} setTrip={setTrip} />
       </main>
       <footer>
-        <p>Photos from Wikimedia Commons:</p>
-        {Object.values(PHOTOS).map((p) => <a key={p.page} href={p.page}>{p.by}</a>)}
+        <strong>Wonderland Escapes Africa</strong>
+        <p>Journey. Experience. Connect. Safaris and tours across Kenya.</p>
+        <small>Photography: {Object.values(PHOTOS).map((p) => p.by).join(" · ")} (Wikimedia Commons)</small>
       </footer>
-      <a className="float" href={wa("Hello, I have a safari enquiry.")} target="_blank" rel="noreferrer">WhatsApp us</a>
+      <a className="float" href={wa("Hello, I am dreaming of a safari. Can we chat?")} target="_blank" rel="noreferrer">Chat with us</a>
     </MotionConfig>
   );
 }
