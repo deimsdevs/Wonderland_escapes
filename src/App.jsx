@@ -15,7 +15,7 @@ function Hero() {
   const x = useSpring(useTransform(mx, [-0.5, 0.5], [25, -25]), { stiffness: 60, damping: 20 });
   return (
     <header id="top" ref={ref} className="hero" onPointerMove={(e) => mx.set(e.clientX / window.innerWidth - 0.5)}>
-      <motion.img src={PHOTOS.lions.src} alt="Lion family resting in the Maasai Mara" style={{ scale, x }} />
+      <motion.img src="./photos/elephant.jpg" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = PHOTOS.lions.src; }} alt="Wildlife on the Kenyan plains" style={{ scale, x }} />
       <motion.div className="heroText" style={{ y: lift }}>
         <motion.h1 initial={{ opacity: 0, y: 80 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}>
           Wonderland<br />Escapes Africa
@@ -24,6 +24,44 @@ function Hero() {
         <a className="btn" href="#plan">See safaris and prices</a>
       </motion.div>
     </header>
+  );
+}
+
+const MOMENTS = [
+  ["giraffes", "Tender moments", "The quiet scenes you will talk about most."],
+  ["lions", "Close, and respectful", "Watch from the vehicle while the wild goes about its day."],
+  ["friends", "Better together", "Bring your people. The back seat is where the stories start."],
+  ["maasai", "Fire and rhythm", "Ask us about a visit hosted by a Maasai community."],
+];
+
+function Moment({ file, title, text }) {
+  const [missing, setMissing] = useState(false);
+  if (missing) return null;
+  return (
+    <Rise className="moment">
+      <img src={`./photos/${file}.jpg`} alt={title} loading="lazy" onError={() => setMissing(true)} />
+      <div><h3>{title}</h3><p>{text}</p></div>
+    </Rise>
+  );
+}
+
+const FAQ = [
+  ["When is the best time to visit?", "Kenya rewards all year. The Migration is usually in the Mara from July to October, and the long rains usually fall from March to May."],
+  ["What should I pack?", "Neutral layers, a warm top for early drives, sun protection, a hat and binoculars."],
+  ["Do I need travel papers?", "Most international visitors need a Kenya electronic travel authorisation (eTA). Check the official rules before you book."],
+  ["How do I book?", "Send us your dates on WhatsApp. We confirm the plan and price with you before anything is paid."],
+];
+
+function Menu() {
+  const [open, setOpen] = useState(false);
+  return (
+    <nav className={open ? "open" : ""}>
+      <a href="#top"><img src="./favicon.svg" alt="Home" /></a>
+      <button aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close" : "Menu"}</button>
+      <div onClick={() => setOpen(false)}>
+        <a href="#safaris">Safaris</a><a href="#moments">Moments</a><a href="#parks">Parks</a><a href="#trips">Day trips</a><a href="#plan">Contact</a>
+      </div>
+    </nav>
   );
 }
 
@@ -130,10 +168,7 @@ export default function App() {
         transition={{ delay: 1, duration: 0.9, ease: [0.76, 0, 0.24, 1] }}>
         <img src="./favicon.svg" alt="" />Karibu
       </motion.div>
-      <nav>
-        <a href="#top"><img src="./favicon.svg" alt="Home" /></a>
-        <a href="#safaris">Safaris</a><a href="#parks">Parks</a><a href="#trips">Day trips</a><a href="#plan">Contact</a>
-      </nav>
+      <Menu />
       <Hero />
       <main>
         <section className="about">
@@ -141,6 +176,10 @@ export default function App() {
           <div className="tiles">{PROMISES.map(([t, d]) => <Rise key={t}><h3>{t}</h3><p>{d}</p></Rise>)}</div>
         </section>
         <WildStrip />
+        <section className="about" id="moments">
+          <h2>Moments worth travelling for</h2>
+          <div className="moments">{MOMENTS.map(([f, t, d]) => <Moment key={f} file={f} title={t} text={d} />)}</div>
+        </section>
         <section className="packs" id="safaris">
           <h2>Choose your wild</h2>
           <p className="lead">Kenyan residents, ask us for shilling rates.{SAMPLE_PRICES && " Prices shown are samples, to be confirmed."}</p>
@@ -156,6 +195,10 @@ export default function App() {
             <Rise key={t}><small>{days}</small><h3>{t}</h3><p>{d}</p>
               <button className="btn" onClick={() => pick(t)}>Tell me more</button></Rise>
           ))}</div>
+        </section>
+        <section className="about">
+          <h2>Good to know</h2>
+          {FAQ.map(([q, r]) => <details key={q}><summary>{q}</summary><p>{r}</p></details>)}
         </section>
         <blockquote>Arrive curious. Leave with stories you will be telling for years.</blockquote>
         <Planner trip={trip} setTrip={setTrip} />
