@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
-import { motion, MotionConfig, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { motion, MotionConfig, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { WHATSAPP, PHOTOS, WILD, PACKAGES, SAMPLE_PRICES } from "./data";
 import { DAYS } from "./itinerary";
+import { ABOUT, PARKS, TOURS, PROMISES } from "./content";
 
 const wa = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
 
@@ -13,7 +14,7 @@ function Hero() {
   const mx = useMotionValue(0);
   const x = useSpring(useTransform(mx, [-0.5, 0.5], [25, -25]), { stiffness: 60, damping: 20 });
   return (
-    <header ref={ref} className="hero" onPointerMove={(e) => mx.set(e.clientX / window.innerWidth - 0.5)}>
+    <header id="top" ref={ref} className="hero" onPointerMove={(e) => mx.set(e.clientX / window.innerWidth - 0.5)}>
       <motion.img src={PHOTOS.lions.src} alt="Lion family resting in the Maasai Mara" style={{ scale, x }} />
       <motion.div className="heroText" style={{ y: lift }}>
         <motion.h1 initial={{ opacity: 0, y: 80 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}>
@@ -26,30 +27,31 @@ function Hero() {
   );
 }
 
-function Frame({ w, i, progress, still }) {
-  const z = useTransform(progress, (p) => (p * (WILD.length - 1) - i) * 1400);
-  const opacity = useTransform(z, [-4200, -1400, 0, 350, 800], [0, 0.45, 1, 0.8, 0]);
-  return (
-    <motion.figure style={still ? {} : { z, opacity, x: i % 2 ? "7vw" : "-7vw", zIndex: WILD.length - i }}>
-      <img src={w.img.src} alt={`${w.name}, ${w.place}`} />
-      <figcaption><h2>{w.name}</h2><span>{w.place}</span></figcaption>
-    </motion.figure>
-  );
-}
-
-function FlyThrough() {
+function WildStrip() {
   const ref = useRef(null);
-  const still = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref });
-  const progress = useSpring(scrollYProgress, { stiffness: 80, damping: 25 });
+  const x = useTransform(scrollYProgress, [0, 1], ["0vw", `-${(WILD.length - 1) * 80}vw`]);
   return (
-    <section ref={ref} className={still ? "fly still" : "fly"} aria-label="Wildlife">
-      <div className="stage">
-        {WILD.map((w, i) => <Frame key={w.name} w={w} i={i} progress={progress} still={still} />)}
+    <section ref={ref} className="wild" aria-label="Wildlife">
+      <div className="pin">
+        <motion.div className="track" style={{ x }}>
+          {WILD.map((w) => (
+            <figure key={w.name}>
+              <img src={w.img.src} alt={`${w.name}, ${w.place}`} loading="lazy" />
+              <figcaption><h2>{w.name}</h2><span>{w.place}</span></figcaption>
+            </figure>
+          ))}
+        </motion.div>
       </div>
     </section>
   );
 }
+
+const Rise = ({ children, ...p }) => (
+  <motion.div {...p} initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }}>
+    {children}
+  </motion.div>
+);
 
 function Card({ p, onPick }) {
   const rx = useSpring(0), ry = useSpring(0);
@@ -103,7 +105,7 @@ Notes: ${f.notes || "none"}`;
       <div className="form">
         <label>Trip
           <select value={trip} onChange={(e) => setTrip(e.target.value)}>
-            {[...PACKAGES.map((p) => p.title), "Custom trip"].map((t) => <option key={t}>{t}</option>)}
+            {[...PACKAGES.map((p) => p.title), ...TOURS.map((t) => t[0]), "Custom trip"].map((t) => <option key={t}>{t}</option>)}
           </select>
         </label>
         {field("name", "Your name")}
@@ -128,19 +130,40 @@ export default function App() {
         transition={{ delay: 1, duration: 0.9, ease: [0.76, 0, 0.24, 1] }}>
         <img src="./favicon.svg" alt="" />Karibu
       </motion.div>
+      <nav>
+        <a href="#top"><img src="./favicon.svg" alt="Home" /></a>
+        <a href="#safaris">Safaris</a><a href="#parks">Parks</a><a href="#trips">Day trips</a><a href="#plan">Contact</a>
+      </nav>
       <Hero />
       <main>
-        <FlyThrough />
-        <section className="packs">
+        <section className="about">
+          <Rise><h2>Kenya safari holidays, made personal</h2>{ABOUT.map((t) => <p key={t} className="lead">{t}</p>)}</Rise>
+          <div className="tiles">{PROMISES.map(([t, d]) => <Rise key={t}><h3>{t}</h3><p>{d}</p></Rise>)}</div>
+        </section>
+        <WildStrip />
+        <section className="packs" id="safaris">
           <h2>Choose your wild</h2>
           <p className="lead">Kenyan residents, ask us for shilling rates.{SAMPLE_PRICES && " Prices shown are samples, to be confirmed."}</p>
           <div className="grid">{PACKAGES.map((p) => <Card key={p.title} p={p} onPick={pick} />)}</div>
         </section>
+        <section className="about" id="parks">
+          <h2>Where the wild lives</h2>
+          <div className="tiles">{PARKS.map(([t, d]) => <Rise key={t}><h3>{t}</h3><p>{d}</p></Rise>)}</div>
+        </section>
+        <section className="packs" id="trips">
+          <h2>Short escapes and special moments</h2>
+          <div className="tiles">{TOURS.map(([t, days, d]) => (
+            <Rise key={t}><small>{days}</small><h3>{t}</h3><p>{d}</p>
+              <button className="btn" onClick={() => pick(t)}>Tell me more</button></Rise>
+          ))}</div>
+        </section>
+        <blockquote>Arrive curious. Leave with stories you will be telling for years.</blockquote>
         <Planner trip={trip} setTrip={setTrip} />
       </main>
       <footer>
         <strong>Wonderland Escapes Africa</strong>
         <p>Journey. Experience. Connect. Safaris and tours across Kenya.</p>
+        <a href={wa("Hello, I have a question.")}>WhatsApp: +{WHATSAPP}</a>
         <small>Photography: {Object.values(PHOTOS).map((p) => p.by).join(" · ")} (Wikimedia Commons)</small>
       </footer>
       <a className="float" href={wa("Hello, I am dreaming of a safari. Can we chat?")} target="_blank" rel="noreferrer">Chat with us</a>
