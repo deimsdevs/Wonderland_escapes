@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
-import { motion, MotionConfig, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
+import { motion, MotionConfig, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { WHATSAPP, PHOTOS, WILD, PACKAGES, SAMPLE_PRICES } from "./data";
+import { DAYS } from "./itinerary";
 
 const wa = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
 
@@ -25,21 +26,26 @@ function Hero() {
   );
 }
 
-function WildStrip() {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref });
-  const x = useTransform(scrollYProgress, [0, 1], ["0vw", `-${(WILD.length - 1) * 80}vw`]);
+function Frame({ w, i, progress, still }) {
+  const z = useTransform(progress, (p) => (p * (WILD.length - 1) - i) * 1400);
+  const opacity = useTransform(z, [-4200, -1400, 0, 350, 800], [0, 0.45, 1, 0.8, 0]);
   return (
-    <section ref={ref} className="wild" aria-label="Wildlife">
-      <div className="pin">
-        <motion.div className="track" style={{ x }}>
-          {WILD.map((w) => (
-            <figure key={w.name}>
-              <img src={w.img.src} alt={`${w.name}, ${w.place}`} loading="lazy" />
-              <figcaption><h2>{w.name}</h2><span>{w.place}</span></figcaption>
-            </figure>
-          ))}
-        </motion.div>
+    <motion.figure style={still ? {} : { z, opacity, x: i % 2 ? "7vw" : "-7vw", zIndex: WILD.length - i }}>
+      <img src={w.img.src} alt={`${w.name}, ${w.place}`} />
+      <figcaption><h2>{w.name}</h2><span>{w.place}</span></figcaption>
+    </motion.figure>
+  );
+}
+
+function FlyThrough() {
+  const ref = useRef(null);
+  const still = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref });
+  const progress = useSpring(scrollYProgress, { stiffness: 80, damping: 25 });
+  return (
+    <section ref={ref} className={still ? "fly still" : "fly"} aria-label="Wildlife">
+      <div className="stage">
+        {WILD.map((w, i) => <Frame key={w.name} w={w} i={i} progress={progress} still={still} />)}
       </div>
     </section>
   );
@@ -67,6 +73,10 @@ function Card({ p, onPick }) {
           <dt>Solo traveller</dt><dd>US${(p.pps + p.single).toLocaleString()}</dd>
         </dl>
         <ul>{p.includes.map((i) => <li key={i}>{i}</li>)}</ul>
+        <details>
+          <summary>See your days</summary>
+          <ol>{DAYS[p.title]?.map((d) => <li key={d}>{d}</li>)}</ol>
+        </details>
         <p className="fine">Not included: park fees, drinks, tips, flights and insurance.</p>
         <button className="btn" onClick={() => onPick(p.title)}>Reserve my spot</button>
       </div>
@@ -114,9 +124,13 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <motion.div className="progress" style={{ scaleX: scrollYProgress }} />
+      <motion.div className="curtain" aria-hidden="true" initial={{ y: 0 }} animate={{ y: "-100%" }}
+        transition={{ delay: 1, duration: 0.9, ease: [0.76, 0, 0.24, 1] }}>
+        <img src="./favicon.svg" alt="" />Karibu
+      </motion.div>
       <Hero />
       <main>
-        <WildStrip />
+        <FlyThrough />
         <section className="packs">
           <h2>Choose your wild</h2>
           <p className="lead">Kenyan residents, ask us for shilling rates.{SAMPLE_PRICES && " Prices shown are samples, to be confirmed."}</p>
