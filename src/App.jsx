@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, MotionConfig, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { WHATSAPP, PHOTOS, WILD, PACKAGES, SAMPLE_PRICES } from "./data";
 import { DAYS } from "./itinerary";
@@ -6,24 +6,58 @@ import { ABOUT, PARKS, TOURS, PROMISES } from "./content";
 
 const wa = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
 
+const SCENES = [
+  ["elephant", "Walk among giants"],
+  ["lions", "Sit with the pride"],
+  ["giraffes", "Slow down with giraffes"],
+  ["maasai", "Gather by the fire"],
+];
+
 function Hero() {
   const ref = useRef(null);
+  const [n, setN] = useState(0);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const scale = useTransform(scrollYProgress, [0, 1], [1.08, 1.35]);
-  const lift = useTransform(scrollYProgress, [0, 1], ["0%", "-60%"]);
-  const mx = useMotionValue(0);
-  const x = useSpring(useTransform(mx, [-0.5, 0.5], [25, -25]), { stiffness: 60, damping: 20 });
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setTimeout(() => setN((n + 1) % SCENES.length), 6000);
+    return () => clearTimeout(t);
+  }, [n]);
   return (
-    <header id="top" ref={ref} className="hero" onPointerMove={(e) => mx.set(e.clientX / window.innerWidth - 0.5)}>
-      <motion.img src="./photos/elephant.jpg" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = PHOTOS.lions.src; }} alt="Wildlife on the Kenyan plains" style={{ scale, x }} />
-      <motion.div className="heroText" style={{ y: lift }}>
-        <motion.h1 initial={{ opacity: 0, y: 80 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}>
-          Wonderland<br />Escapes Africa
-        </motion.h1>
-        <p><strong>Journey. Experience. Connect.</strong><br />Lions at sunrise, elephants beneath Kilimanjaro, nights under canvas. Come and feel Kenya with people who call it home.</p>
-        <a className="btn" href="#plan">See safaris and prices</a>
+    <header id="top" ref={ref} className="hero">
+      <motion.div className="scenes" style={{ y }}>
+        {SCENES.map(([f], i) => <img key={f} src={`./photos/${f}.jpg`} alt="" className={i === n ? "on" : ""} />)}
       </motion.div>
+      <div className="heroText">
+        <h1>Wonderland <span>Escapes Africa</span></h1>
+        <p>Kenyan safaris shaped around you. Journey, experience and connect.</p>
+        <a className="btn" href="#plan">Plan my safari</a>
+      </div>
+      <div className="picker">
+        {SCENES.map(([f, label], i) => (
+          <button key={f} aria-pressed={i === n} onClick={() => setN(i)}>{label}</button>
+        ))}
+      </div>
     </header>
+  );
+}
+
+function Parks() {
+  const imgs = ["lions", "elephant", "friends", "giraffes", "giraffes", "maasai"];
+  const [n, setN] = useState(0);
+  return (
+    <section className="parks" id="parks">
+      <h2>Where the wild lives</h2>
+      <ul>
+        {PARKS.map(([t, d], i) => (
+          <li key={t} className={i === n ? "on" : ""}>
+            <button aria-expanded={i === n} onPointerEnter={() => setN(i)} onClick={() => setN(i)}>{t}</button>
+            <p>{d}</p>
+          </li>
+        ))}
+      </ul>
+      <img src={`./photos/${imgs[n]}.jpg`} alt="" />
+    </section>
   );
 }
 
@@ -185,10 +219,7 @@ export default function App() {
           <p className="lead">Kenyan residents, ask us for shilling rates.{SAMPLE_PRICES && " Prices shown are samples, to be confirmed."}</p>
           <div className="grid">{PACKAGES.map((p) => <Card key={p.title} p={p} onPick={pick} />)}</div>
         </section>
-        <section className="about" id="parks">
-          <h2>Where the wild lives</h2>
-          <div className="tiles">{PARKS.map(([t, d]) => <Rise key={t}><h3>{t}</h3><p>{d}</p></Rise>)}</div>
-        </section>
+        <Parks />
         <section className="packs" id="trips">
           <h2>Short escapes and special moments</h2>
           <div className="tiles">{TOURS.map(([t, days, d]) => (
