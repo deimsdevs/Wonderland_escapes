@@ -1,4 +1,4 @@
-export const WHATSAPP = "254740023593"; // replace with the business number, digits only
+export const WHATSAPP = "2547119660796"; // replace with the business number, digits only
 const commons = (f, w = 1800) =>
   `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
 const page = (f) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f.replaceAll(" ", "_"))}`;
